@@ -1,8 +1,8 @@
 # config.py
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
 # Repository root (parent of the shoppinggpt package directory)
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -18,5 +18,20 @@ DATA_PRODUCT_PATH = str(BASE_DIR / "data" / "products.db")
 DATA_TEXT_PATH = str(BASE_DIR / "data" / "policy.txt")
 STORE_DIRECTORY = str(BASE_DIR / "data" / "datastore")
 
-# Embeddings
-EMBEDDINGS = GoogleGenerativeAIEmbeddings(model="models/embedding-001")
+_EMBEDDINGS = None
+
+
+def get_embeddings():
+    """Create the configured embeddings client on demand."""
+    from langchain_google_genai import GoogleGenerativeAIEmbeddings
+
+    return GoogleGenerativeAIEmbeddings(model="models/embedding-001")
+
+
+def __getattr__(name):
+    global _EMBEDDINGS
+    if name == "EMBEDDINGS":
+        if _EMBEDDINGS is None:
+            _EMBEDDINGS = get_embeddings()
+        return _EMBEDDINGS
+    raise AttributeError(name)
